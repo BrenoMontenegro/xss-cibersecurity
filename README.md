@@ -24,8 +24,7 @@ Esta aplicação é **propositalmente vulnerável** e tem finalidade exclusivame
 5. [Modo vulnerável e modo protegido](#modo-vulnerável-e-modo-protegido)
 6. [Servidor do atacante](#servidor-do-atacante)
 7. [Comandos XSS para teste](#comandos-xss-para-teste)
-8. [Roteiro sugerido para a apresentação](#roteiro-sugerido-para-a-apresentação)
-9. [Como se defender na prática](#como-se-defender-na-prática)
+8. [Como se defender na prática](#como-se-defender-na-prática)
 
 ---
 
