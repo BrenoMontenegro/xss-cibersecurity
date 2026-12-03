@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+    <header class="cabecalho">
+        <h1>LabForum</h1>
+        <nav>
+            <a href="/">Início</a>
+            <a href="/login">Login</a>
+            <a href="/comentarios">Comentários</a>
+            <a href="/busca">Busca</a>
+            <a href="/saudacao">Saudação</a>
+        </nav>
+        {% if sessao %}
+            <span style="margin-left:auto; font-size:14px; color:#818384;">Sessão: {{ sessao }}</span>
+        {% endif %}
+
+        <form method="POST" action="/alternar-modo" style="margin:0;">
+            <input type="hidden" name="pagina_atual" value="{{ request.path }}">
+            {% if modo_seguro %}
+                <button type="submit" class="botao-alternar-seguro">Modo seguro (clique para desligar)</button>
+            {% else %}
+                <button type="submit" class="botao-alternar-vulneravel">Modo vulnerável (clique para proteger)</button>
+            {% endif %}
+        </form>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <form method="POST" action="/login">
+                <input type="text" name="usuario" placeholder="Nome de usuário">
+                <button type="submit">Entrar</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

