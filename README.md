@@ -51,12 +51,17 @@ Esta demonstração cobre os três tipos principais:
 ├── app.py               # Aplicação principal (vítima) - porta 5000
 ├── atacante.py          # Servidor do atacante, recebe cookies roubados - porta 6001
 ├── comandos-xss.txt     # Lista de payloads usados nos testes
-└── templates/           # Páginas HTML da aplicação
-    ├── inicio.html
-    ├── login.html
-    ├── comentarios.html
-    ├── busca.html
-    └── saudacao.html
+├── templates/           # Páginas HTML da aplicação
+│   ├── base.html        # Cabeçalho, navegação e rodapé, compartilhados por todas as páginas
+│   ├── inicio.html
+│   ├── login.html
+│   ├── comentarios.html
+│   ├── busca.html
+│   └── saudacao.html
+└── static/
+    ├── estilo.css        # Estilo único do site
+    ├── saudacao.js       # Lógica da página de saudação (XSS baseado em DOM)
+    └── atualizar.js      # Atualização automática das páginas abertas (ver abaixo)
 ```
 
 ---
@@ -111,6 +116,7 @@ Observações:
 
 - Os comentários ficam em uma lista na memória. **Ao reiniciar o servidor, todos são apagados.**
 - O modo (vulnerável ou protegido) é global: vale para todos que acessam a aplicação.
+- **Atualização automática:** o arquivo `static/atualizar.js`, carregado em todas as páginas através do `/estado`, consulta o servidor a cada 1,5 segundo. Se o modo mudar ou um novo comentário for postado em qualquer navegador, as páginas abertas recarregam sozinhas, sem precisar de F5. O login, por ser um cookie, continua valendo só no navegador em que foi feito.
 
 ---
 
@@ -126,18 +132,19 @@ O modo é alternado pelo botão disponível nas páginas, que envia uma requisi�
 
 ### Modo protegido
 
-Duas defesas passam a valer:
+Três defesas passam a valer, e cada uma barra uma parte diferente do ataque:
 
-1. **Content Security Policy (CSP)**, adicionada a todas as respostas pela função `aplicar_csp`:
+1. **Escape de saída.** Nos templates, `{{ comentario }}` e `{{ termo }}` passam a ser usados sem o filtro `| safe`, e o Jinja2 escapa automaticamente `<`, `>`, `"` e `'`. O payload chega ao navegador como texto comum, não como HTML, e por isso **não chega a executar**. Na página de saudação, o `saudacao.js` troca `innerHTML` por `textContent`, que tem o mesmo efeito. **É essa defesa que neutraliza os ataques desta demonstração.**
+
+2. **Cookie `HttpOnly`**, definido no login com `httponly=modo_seguro`. Com essa flag, o JavaScript não consegue ler o cookie, então `document.cookie` não o revela. Essa proteção é independente da anterior: mesmo que um script rodasse, ele não conseguiria ler o cookie.
+
+3. **Content Security Policy (CSP)**, adicionada a todas as respostas pela função `aplicar_csp`:
 
    ```
    Content-Security-Policy: default-src 'self'; script-src 'self'
    ```
 
-   - `script-src 'self'` só permite executar scripts vindos do próprio servidor. Isso bloqueia `<script>` inline, atributos como `onerror` e `onload`, e URLs `javascript:`.
-   - `default-src 'self'` restringe as demais origens (imagens, requisições `fetch`, etc.) ao próprio servidor. Por isso o envio do cookie para `127.0.0.1:6001` também é bloqueado.
-
-2. **Cookie `HttpOnly`**, definido no login com `httponly=modo_seguro`. Com essa flag, o JavaScript não consegue ler o cookie, então `document.cookie` não o revela.
+   Essa política impediria scripts inline e requisições para fora do servidor, mas **nos testes desta demonstração ela não chega a ser acionada**: como o payload já é escapado antes de chegar ao navegador, nenhum script inline é gerado para a CSP bloquear. Ela é incluída como uma camada extra, do tipo que uma aplicação real deveria ter, mesmo que aqui o escape já resolva o problema sozinho. Por isso, ao abrir o console do navegador (F12) no modo protegido, não aparecem erros de CSP.
 
 ### Atenção ao testar o cookie HttpOnly
 
@@ -221,7 +228,7 @@ O payload vai na URL, no parâmetro `termo` da página de busca. Basta abrir o l
 ```
 http://127.0.0.1:5000/busca?termo=<script>document.title='XSS+refletido'</script>
 http://127.0.0.1:5000/busca?termo=<script>document.body.style.background='lime'</script>
-http://127.0.0.1:5000/busca?termo=<img src=x onerror=document.title='via+img'>
+http://127.0.0.1:5000/busca?termo=<img src=x onerror="document.title='via_img'">
 ```
 
 ### 6. XSS baseado em DOM
@@ -231,7 +238,7 @@ O payload vai no fragmento da URL (depois do `#`), que é lido pelo JavaScript d
 ```
 http://127.0.0.1:5000/saudacao#<svg onload=document.body.style.background='red'>
 http://127.0.0.1:5000/saudacao#<svg onload=document.title='XSS+DOM+funcionou'>
-http://127.0.0.1:5000/saudacao#<img src=x onerror=document.body.innerHTML='<h2>Invadido via DOM</h2>'>
+http://127.0.0.1:5000/saudacao#<img src=x onerror="document.body.innerHTML='Invadido via DOM'">
 ```
 
 Nesse tipo de ataque, `<script>` normalmente não funciona quando inserido via `innerHTML`, por isso são usados `<svg onload>` e `<img onerror>`.
