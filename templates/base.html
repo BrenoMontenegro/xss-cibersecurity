@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Início{% endblock %} - LabForum</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body data-modo-seguro="{{ 'true' if modo_seguro else 'false' }}">
+    <header class="cabecalho">
+        <h1><a href="/">LabForum</a></h1>
+        <nav>
+            <a href="/" class="{{ 'ativo' if request.path == '/' }}">Início</a>
+            <a href="/login" class="{{ 'ativo' if request.path == '/login' }}">Login</a>
+            <a href="/comentarios" class="{{ 'ativo' if request.path == '/comentarios' }}">Comentários</a>
+            <a href="/busca" class="{{ 'ativo' if request.path == '/busca' }}">Busca</a>
+            <a href="/saudacao" class="{{ 'ativo' if request.path == '/saudacao' }}">Saudação</a>
+        </nav>
+
+        {% if sessao %}
+            <span class="sessao">Sessão: {{ sessao }}</span>
+        {% endif %}
+
+        <form method="POST" action="/alternar-modo" class="form-modo">
+            <input type="hidden" name="pagina_atual" value="{{ request.path }}">
+            {% if modo_seguro %}
+                <button type="submit" class="botao-alternar-seguro">Modo seguro (clique para desligar)</button>
+            {% else %}
+                <button type="submit" class="botao-alternar-vulneravel">Modo vulnerável (clique para proteger)</button>
+            {% endif %}
+        </form>
+    </header>
+
+    <main class="container">
+        {% block conteudo %}{% endblock %}
+    </main>
+
+    <footer class="rodape">
+        LabForum: ambiente de demonstração para fins educacionais, executado apenas em localhost.
+    </footer>
+
+    <script src="{{ url_for('static', filename='atualizar.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

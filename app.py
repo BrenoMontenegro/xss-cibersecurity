@@ -1,9 +1,25 @@
-from flask import Flask, render_template, request, redirect, make_response
+import logging
+from flask import Flask, render_template, request, redirect, make_response, jsonify
 
 aplicacao = Flask(__name__)
 
 lista_de_comentarios = []
 modo_seguro = False
+
+# Esconde do terminal as consultas automaticas a /estado (senao o terminal enche de linhas)
+class FiltroSemEstado(logging.Filter):
+    def filter(self, registro):
+        return "/estado" not in registro.getMessage()
+
+logging.getLogger("werkzeug").addFilter(FiltroSemEstado())
+
+# As paginas abertas perguntam a esta rota, a cada poucos segundos, se algo mudou no servidor
+@aplicacao.route("/estado")
+def estado_da_aplicacao():
+    return jsonify(
+        modo_seguro=modo_seguro,
+        total_de_comentarios=len(lista_de_comentarios),
+    )
 
 @aplicacao.route("/alternar-modo", methods=["POST"])
 def alternar_modo():
