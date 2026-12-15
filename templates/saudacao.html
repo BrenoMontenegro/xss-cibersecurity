@@ -1,53 +1,16 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <title>Saudação</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
-</head>
-<body>
-    <header class="cabecalho">
-        <h1>LabForum</h1>
-        <nav>
-            <a href="/">Início</a>
-            <a href="/login">Login</a>
-            <a href="/comentarios">Comentários</a>
-            <a href="/busca">Busca</a>
-            <a href="/saudacao">Saudação</a>
-        </nav>
-        {% if sessao %}
-            <span style="margin-left:auto; font-size:14px; color:#818384;">Sessão: {{ sessao }}</span>
-        {% endif %}
+{% extends "base.html" %}
 
-        <form method="POST" action="/alternar-modo" style="margin:0;">
-            <input type="hidden" name="pagina_atual" value="{{ request.path }}">
-            {% if modo_seguro %}
-                <button type="submit" class="botao-alternar-seguro">Modo seguro (clique para desligar)</button>
-            {% else %}
-                <button type="submit" class="botao-alternar-vulneravel">Modo vulnerável (clique para proteger)</button>
-            {% endif %}
-        </form>
-    </header>
+{% block titulo %}Saudação{% endblock %}
 
-    <div class="container">
-        <div id="area-saudacao" class="resultado"></div>
+{% block conteudo %}
+    <div class="card">
+        <h2>Saudação personalizada</h2>
+        <p class="dica">O nome é lido do endereço da página, depois do símbolo #.</p>
     </div>
 
-    <script>
-        const modoSeguro = {{ "true" if modo_seguro else "false" }};
+    <div id="area-saudacao" class="resultado"></div>
+{% endblock %}
 
-        const nome = decodeURIComponent(location.hash.substring(1));
-        const area = document.getElementById("area-saudacao");
-
-        if (nome) {
-            if (modoSeguro) {
-                area.textContent = "Olá, " + nome + "!";
-            } else {
-                area.innerHTML = "Olá, " + nome + "!";
-            }
-        } else {
-            area.textContent = "Olá, visitante! Adicione #seu-nome na URL.";
-        }
-    </script>
-</body>
-</html>
+{% block scripts %}
+    <script src="{{ url_for('static', filename='saudacao.js') }}"></script>
+{% endblock %}

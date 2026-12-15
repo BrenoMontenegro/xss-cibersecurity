@@ -1,3 +1,19 @@
+/* LabForum - estilo unico, todo em arquivo local (compativel com a CSP do modo seguro) */
+
+:root {
+    --fundo: #1a1a1b;
+    --superficie: #272729;
+    --superficie-2: #343536;
+    --borda: #343536;
+    --texto: #d7dadc;
+    --suave: #818384;
+    --destaque: #ff4500;
+    --destaque-hover: #e03d00;
+    --link: #4fbcff;
+    --perigo: #c62828;
+    --seguro: #2e7d32;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -5,35 +21,125 @@
 body {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
-    background-color: #1a1a1b;
-    color: #d7dadc;
+    background-color: var(--fundo);
+    color: var(--texto);
+    line-height: 1.5;
 }
 
+a {
+    color: var(--link);
+}
+
+/* ---------- Cabecalho ---------- */
+
 .cabecalho {
-    background-color: #272729;
-    padding: 16px 24px;
-    border-bottom: 1px solid #343536;
+    position: sticky;
+    top: 0;
+    z-index: 10;
     display: flex;
     align-items: center;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 12px 16px;
+    background-color: var(--superficie);
+    border-bottom: 1px solid var(--borda);
 }
 
 .cabecalho h1 {
     margin: 0;
     font-size: 20px;
-    color: #ff4500;
+}
+
+.cabecalho h1 a {
+    color: var(--destaque);
+    text-decoration: none;
+}
+
+.cabecalho nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-right: auto;
 }
 
 .cabecalho nav a {
-    color: #d7dadc;
-    text-decoration: none;
-    margin-right: 16px;
+    padding: 6px 10px;
+    border-radius: 16px;
+    color: var(--texto);
     font-size: 14px;
+    text-decoration: none;
 }
 
-.cabecalho nav a:hover {
-    text-decoration: underline;
+.cabecalho nav a:hover,
+.cabecalho nav a.ativo {
+    background-color: var(--superficie-2);
 }
+
+.sessao {
+    font-size: 12px;
+    color: var(--suave);
+}
+
+.form-modo {
+    margin: 0;
+}
+
+/* ---------- Botoes ---------- */
+
+button {
+    font: inherit;
+    font-weight: bold;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 20px;
+    background-color: var(--destaque);
+    color: #ffffff;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: var(--destaque-hover);
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+}
+
+.botao-alternar-vulneravel,
+.botao-alternar-seguro {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: normal;
+    color: #ffffff;
+}
+
+.botao-alternar-vulneravel::before,
+.botao-alternar-seguro::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #ffffff;
+}
+
+.botao-alternar-vulneravel,
+.botao-alternar-vulneravel:hover {
+    background-color: var(--perigo);
+}
+
+.botao-alternar-seguro,
+.botao-alternar-seguro:hover {
+    background-color: var(--seguro);
+}
+
+/* ---------- Conteudo ---------- */
 
 .container {
     max-width: 700px;
@@ -42,74 +148,159 @@ body {
 }
 
 .card {
-    background-color: #272729;
-    border: 1px solid #343536;
-    border-radius: 8px;
-    padding: 16px;
     margin-bottom: 16px;
+    padding: 16px;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
 }
 
-.card input[type="text"] {
-    width: 100%;
+.card h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.card p {
+    margin: 0 0 12px;
+}
+
+.card form {
+    display: flex;
+    gap: 8px;
+}
+
+.card form:last-child,
+.card p:last-child {
+    margin-bottom: 0;
+}
+
+.card-estreito {
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+input[type="text"] {
+    flex: 1;
+    min-width: 0;
     padding: 10px;
+    border: 1px solid var(--borda);
     border-radius: 4px;
-    border: 1px solid #343536;
-    background-color: #1a1a1b;
-    color: #d7dadc;
+    background-color: var(--fundo);
+    color: var(--texto);
+    font: inherit;
     font-size: 14px;
-    margin-bottom: 8px;
 }
 
-.card button {
-    background-color: #ff4500;
-    color: white;
-    border: none;
-    padding: 10px 18px;
-    border-radius: 20px;
-    font-weight: bold;
-    cursor: pointer;
+input[type="text"]::placeholder {
+    color: var(--suave);
 }
 
-.card button:hover {
-    background-color: #e03d00;
+.dica {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--suave);
 }
+
+/* ---------- Comentarios ---------- */
 
 .post {
-    background-color: #272729;
-    border: 1px solid #343536;
-    border-radius: 8px;
-    padding: 12px 16px;
+    display: flex;
+    gap: 12px;
     margin-bottom: 10px;
+    padding: 12px 16px;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
 }
 
-.post .autor {
-    font-size: 12px;
-    color: #818384;
-    margin-bottom: 4px;
+.avatar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--destaque);
+    color: #ffffff;
+    font-weight: bold;
 }
+
+.corpo {
+    min-width: 0;
+}
+
+.autor {
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--suave);
+}
+
+.texto {
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Resultado da busca e da saudacao ---------- */
 
 .resultado {
-    background-color: #272729;
-    border: 1px solid #343536;
-    border-radius: 8px;
+    margin-bottom: 16px;
     padding: 16px;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-left: 4px solid var(--destaque);
+    border-radius: 0;
     font-size: 16px;
+    overflow-wrap: anywhere;
 }
 
-.botao-alternar-seguro {
-    background-color: #2e7d32;
-    color: white;
-    border: none;
-    padding: 6px 14px;
-    border-radius: 16px;
-    cursor: pointer;
+/* ---------- Atalhos da pagina inicial ---------- */
+
+.atalhos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
 }
 
-.botao-alternar-vulneravel {
-    background-color: #c62828;
-    color: white;
-    border: none;
-    padding: 6px 14px;
-    border-radius: 16px;
-    cursor: pointer;
+.atalho {
+    display: block;
+    padding: 16px;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.atalho:hover {
+    border-color: var(--destaque);
+}
+
+.atalho strong {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.atalho span {
+    font-size: 13px;
+    color: var(--suave);
+}
+
+/* ---------- Rodape ---------- */
+
+.rodape {
+    padding: 8px 16px 32px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--suave);
+}
+
+@media (max-width: 600px) {
+    .cabecalho {
+        padding: 12px 16px;
+    }
+
+    .card form {
+        flex-direction: column;
+    }
 }

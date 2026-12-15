@@ -1,52 +1,33 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <title>Comentários</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
-</head>
-<body>
-    <header class="cabecalho">
-        <h1>LabForum</h1>
-        <nav>
-            <a href="/">Início</a>
-            <a href="/login">Login</a>
-            <a href="/comentarios">Comentários</a>
-            <a href="/busca">Busca</a>
-            <a href="/saudacao">Saudação</a>
-        </nav>
-        {% if sessao %}
-            <span style="margin-left:auto; font-size:14px; color:#818384;">Sessão: {{ sessao }}</span>
-        {% endif %}
+{% extends "base.html" %}
 
-        <form method="POST" action="/alternar-modo" style="margin:0;">
-            <input type="hidden" name="pagina_atual" value="{{ request.path }}">
-            {% if modo_seguro %}
-                <button type="submit" class="botao-alternar-seguro">Modo seguro (clique para desligar)</button>
-            {% else %}
-                <button type="submit" class="botao-alternar-vulneravel">Modo vulnerável (clique para proteger)</button>
-            {% endif %}
+{% block titulo %}Comentários{% endblock %}
+
+{% block conteudo %}
+    <div class="card">
+        <h2>Mural de comentários</h2>
+        <form method="POST" action="/comentarios">
+            <input type="text" name="comentario" placeholder="Escreva um comentário..." autocomplete="off" required>
+            <button type="submit">Postar</button>
         </form>
-    </header>
+    </div>
 
-    <div class="container">
-        <div class="card">
-            <form method="POST" action="/comentarios">
-                <input type="text" name="comentario" placeholder="Escreva um comentário...">
-                <button type="submit">Postar</button>
-            </form>
-        </div>
+    {# Nome exibido como autor: tira o prefixo e o sufixo do id da sessão #}
+    {% set autor = (sessao | replace("sessao-de-", "") | replace("-12345", "")) if sessao else "Usuário anônimo" %}
 
-        {% for comentario in comentarios %}
-            <div class="post">
-                <div class="autor">{{ sessao if sessao else "Usuário anônimo" }}</div>
+    {# Comentários mais recentes primeiro, para o novo aparecer no topo #}
+    {% for comentario in comentarios | reverse %}
+        <div class="post">
+            <div class="avatar">{{ autor[:1] | upper }}</div>
+            <div class="corpo">
+                <div class="autor">{{ autor }}</div>
                 {% if modo_seguro %}
-                    <p>{{ comentario }}</p>
+                    <div class="texto">{{ comentario }}</div>
                 {% else %}
-                    <p>{{ comentario | safe }}</p>
+                    <div class="texto">{{ comentario | safe }}</div>
                 {% endif %}
             </div>
-        {% endfor %}
-    </div>
-</body>
-</html>
+        </div>
+    {% else %}
+        <p class="dica">Nenhum comentário ainda. Seja a primeira pessoa a comentar.</p>
+    {% endfor %}
+{% endblock %}
